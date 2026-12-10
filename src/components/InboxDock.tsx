@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import type { ChannelDTO, PublicationDTO } from "@/lib/types";
 import { PLATFORM_META, PlatformIcon } from "@/components/calendar-meta";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,20 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { Check, Inbox, PanelRightClose } from "lucide-react";
+
+function subscribeDesktopDock(cb: () => void) {
+  const mql = window.matchMedia("(min-width: 1024px)");
+  mql.addEventListener("change", cb);
+  return () => mql.removeEventListener("change", cb);
+}
+
+function getIsDesktopDock(): boolean {
+  return window.matchMedia("(min-width: 1024px)").matches;
+}
+
+function getIsDesktopDockServer(): boolean {
+  return false;
+}
 
 export interface InboxDockProps {
   open: boolean;
@@ -125,10 +140,16 @@ export function InboxDock({
   onSelect,
   onQuickPublish,
 }: InboxDockProps) {
+  const isDesktop = useSyncExternalStore(
+    subscribeDesktopDock,
+    getIsDesktopDock,
+    getIsDesktopDockServer
+  );
+
   return (
     <>
       {/* Desktop (>= lg): panel lateral colapsable */}
-      {open && (
+      {open && isDesktop && (
         <aside
           aria-label="Dock Inbox TikTok"
           className="hidden w-[310px] shrink-0 flex-col rounded-xl border border-border bg-card shadow-xs lg:flex lg:max-h-[calc(100dvh-165px)]"
@@ -171,7 +192,7 @@ export function InboxDock({
       )}
 
       {/* Tablet / Móvil (< lg): Sheet cómodo cuando el usuario abre el Dock */}
-      <div className="lg:hidden">
+      {!isDesktop && (
         <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
           <SheetContent
             side="bottom"
@@ -200,7 +221,7 @@ export function InboxDock({
             </div>
           </SheetContent>
         </Sheet>
-      </div>
+      )}
     </>
   );
 }
