@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "sync-publications": {
+      "path": "/api/cron/sync",
+      "schedule": "*/15 * * * *",
+      "timezone": "America/Lima",
+      "requestMethod": "GET"
+    }
+  }
+}
