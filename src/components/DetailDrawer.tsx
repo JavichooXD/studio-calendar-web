@@ -101,6 +101,9 @@ function DetailDrawerBody({
     publication.autoTransitioned
   );
   const isInboxDraft = publication.effectiveStatus === "INBOX_DRAFT";
+  const canMarkTikTok =
+    publication.platform === "tiktok" &&
+    publication.effectiveStatus !== "PUBLISHED";
   const localPath = ownerUnlocked
     ? publication.episode?.localPath ?? ""
     : "";
@@ -203,13 +206,17 @@ function DetailDrawerBody({
       </SheetHeader>
 
       <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
-        {isInboxDraft && (
+        {canMarkTikTok && (
           <div className="rounded-xl border border-amber-300/80 bg-amber-50/80 p-3.5 dark:border-amber-500/30 dark:bg-amber-500/10">
             <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
-              Borrador en Inbox de TikTok
+              {isInboxDraft
+                ? "Borrador en Inbox de TikTok"
+                : "TikTok programado (subida manual)"}
             </p>
             <p className="mt-0.5 text-[11px] text-amber-800/85 dark:text-amber-200/80">
-              Cuando lo publiques desde el celular, márcalo como publicado aquí.
+              {isInboxDraft
+                ? "Cuando lo publiques desde el celular, márcalo como publicado aquí."
+                : "Cuando lo subas a TikTok a la hora indicada, márcalo como publicado aquí."}
             </p>
             <Button
               type="button"

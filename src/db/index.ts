@@ -82,6 +82,7 @@ export function toPublicationDTO(
   now: Date = new Date()
 ): PublicationDTO {
   const autoTransitioned =
+    row.platform !== "tiktok" &&
     row.status === "SCHEDULED" &&
     row.scheduledAt !== null &&
     row.scheduledAt.getTime() <= now.getTime();
